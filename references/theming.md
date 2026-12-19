@@ -52,5 +52,5 @@ lib/app/theme/
 ## 5. Verification & Testing
 
 - **Unit Tests:** Test `ThemeCubit` (default system mode, toggle dark/light, switch `AppThemeId`, persists across reloads, ignores corrupted stored ID gracefully) using a fake `PreferencesService`.
-- **Golden Tests (`alchemist 0.14.x`):** Snapshot core design-system primitives across **Light × Dark × custom scheme** (plus `highContrast` if shipped).
+- **Golden Tests (`alchemist`):** Snapshot core design-system primitives across **Light × Dark × custom scheme** (plus `highContrast` if shipped).
 - **Static Guardrail:** Enforce via PR review / custom lint or grep CI rule that `features/` contains zero `Color(0x`, zero `palettes/` imports, and zero `Brightness.dark` ternaries.

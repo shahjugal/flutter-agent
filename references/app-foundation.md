@@ -28,7 +28,7 @@ Keep the boundary explicit — never bake runtime-varying behavior into a fixed 
 
 ## 2. Routing (`go_router`)
 
-- Use typed routes via `go_router_builder` in `app/router/routes.dart`.
+- Use typed routes via `go_router_builder` in `app/router/routes.dart`. Only add `go_router_builder` to `pubspec.yaml` when you actually use `@TypedGoRoute` — don't leave it unused alongside raw string paths.
 - Use `StatefulShellRoute.indexedStack` for persistent bottom nav / tab stacks.
 - Handle auth and onboarding guards centrally in `GoRouter.redirect` using an auth `Listenable` / stream.
 - Pass only primitive IDs/query params in URLs (deep-link safe); never rely on `extra` alone for deep-linked or restorable pages.
@@ -45,12 +45,12 @@ Keep the boundary explicit — never bake runtime-varying behavior into a fixed 
 
 - Initialize one `Talker` instance in `bootstrap.dart` and attach:
   - `TalkerBlocObserver` → `Bloc.observer`
-  - `TalkerDioLogger` → `Dio`
+  - `TalkerDioLogger` → `Dio` (**always** pass `TalkerDioLoggerSettings(hiddenHeaders: {'authorization', 'cookie', 'set-cookie', 'x-api-key', 'proxy-authorization', 'dpop'})`)
   - `TalkerRouteObserver` → `GoRouter.observers`
 - Route `FlutterError.onError` and `PlatformDispatcher.instance.onError` to `AppLogger` + a `CrashReporter` abstraction (swappable between Sentry / Crashlytics / NoOp in `mock` & `dev`).
 - Gate verbose logs and `TalkerScreen` behind `AppConfig.enableTalkerScreen` (`false` in `prod`).
 - Never log PII, passwords, tokens, OTPs, or full `Authorization` headers.
-- For **annotation-based, provider-agnostic metrics** (`@TrackMetric`, `@Timed`, `@Counted`, `MetricsPublisher`, CloudWatch/OTel/Datadog adapters), see [observability-and-metrics.md](./observability-and-metrics.md).
+- For **annotation-based, provider-agnostic metrics** (`@Latency`, `@FailureCount`, `@TrackMetric`, `Metrics.push`, `MetricsPublisher`, AWS/GCP/Azure via OTel), see [observability-and-metrics.md](./observability-and-metrics.md).
 
 ## 5. UI, Theming, Responsiveness, L10n & Assets
 

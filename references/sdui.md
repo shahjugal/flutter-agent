@@ -90,5 +90,5 @@ lib/
 2. **Parser / Validator / Mapper Unit Tests:** Fuzz unknown types, missing fields, malformed action params, `maxDepth`/`maxNodeCount` overflows, and `minAppVersion` downgrades.
 3. **Registry Exhaustiveness Tests:** Assert every `SduiNode` subtype maps to a renderer (and handles `UnknownNode` with telemetry).
 4. **Bloc & Action Dispatcher Tests (`bloc_test` + `mocktail`):** Verify allowlisted routing, rejected unknown route keys, `UseCase`/`UndoableCommand` execution, and `SequenceIntent` short-circuiting.
-5. **Golden & Semantics Tests (`alchemist 0.14.x`):** Light/Dark `ThemeExtension` × text scale `1.0x`/`2.0x` × `compact`/`medium`/`expanded` breakpoints + `Semantics` assertions.
+5. **Golden & Semantics Tests (`alchemist`):** Light/Dark `ThemeExtension` × text scale `1.0x`/`2.0x` × `compact`/`medium`/`expanded` breakpoints + `Semantics` assertions (`^0.15.0` for `material_ui`, `0.14.x` for legacy `flutter/material.dart`).
 6. **ITs (Option A):** End-to-end flow on `main_mock.dart` loading bundled JSON fixtures, testing offline fallback, `ExperimentService` toggle, and kill-switch. Run Web via `flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d chrome` (JS builds).

@@ -14,8 +14,8 @@ Build every feature from the innermost layer outward with tests written **alongs
    - Write a **shared Repository Contract test helper** and run it against both `RepositoryImpl` (mocked remote/local sources) **and** `*LocalRepository` so behavior stays identical.
 3. **Presentation Layer**
    - Write `bloc_test` specs for Blocs/Cubits (initial state, loading → success, empty, failure, multi-trigger commands, undo/redo transitions).
-   - Write widget tests verifying `loading`, `empty`, `error` (retry tap), and `success` states plus key gestures/shortcuts.
-   - Add visual/golden snapshots with **`alchemist 0.14.x`** (replaces discontinued `golden_toolkit`; pin `0.14.x` for `package:flutter/material.dart`). Use `CiGoldensConfig` or Dockerized Linux fonts to avoid OS glyph drift.
+   - Write widget tests verifying `loading`, `empty`, `error` (retry tap), and `success` states plus key gestures/shortcuts — **at least 1 smoke widget test per feature page** so uncompiled/broken pages can never slip past `flutter test`.
+   - Add visual/golden snapshots with **`alchemist`** (`^0.15.0` for Flutter 3.44+/3.50+ `material_ui`; pin `0.14.x` only on legacy `package:flutter/material.dart` — replaces discontinued `golden_toolkit`). Use `CiGoldensConfig` or Dockerized Linux fonts to avoid OS glyph drift.
 4. **Integration Tests (ITs) — Test Pyramid Target**
    - Maintain **60–70%** unit/BLoC/repo tests, **20–30%** widget + golden tests, and **5–10%** critical-journey IT/E2E tests.
    - **Multi-platform parity**: Run shared contract tests against every platform adapter (IO vs Web) and critical ITs on every supported target platform.
@@ -30,7 +30,7 @@ Every new project starts on **Option A — Lean Cross-Platform** (`integration_t
 | Native OS dialogs, permissions, WebViews, OAuth, push | Mock behind `PlatformAdapter`s / pre-grant permissions | Add **`patrol_test/`** (`Patrol 4.x`, `$.platform.*`, `--emit-test-manifest`) |
 | Web E2E | `flutter drive` + `chromedriver` (JS builds; **not** Wasm `#127730`) | Add **`Patrol 4.0+` Web** (Chromium Playwright) and/or **`e2e/playwright/`** (Chromium/Firefox/WebKit via `testIdAttribute: 'flt-semantics-identifier'`) |
 | Unmodified RC binary smoke | Manual QA + staging smoke | Add **`e2e/maestro/`** YAML flows on signed APK/IPA using existing `Semantics(identifier:)` |
-| Visual regression | `alchemist 0.14.x` (`CiGoldensConfig`) | Switch to Dockerized Linux real-font goldens if strict glyph/clipping gates are needed |
+| Visual regression | `alchemist` (`^0.15.0` on `material_ui` / `0.14.x` on `flutter/material.dart`, `CiGoldensConfig`) | Switch to Dockerized Linux real-font goldens if strict glyph/clipping gates are needed |
 | CI / Device Farms | GH Actions Linux KVM (Android) + Web + optional macOS (iOS) | Add **Google Cloud DDP** *(FTL shuts down Sept 30, 2027)*, **Marathon Cloud**, or **BrowserStack** real OEM devices + Allure reporting |
 
 > **Desktop Note:** On Windows/macOS/Linux, run `integration_test` per file in a CI matrix or via a single master runner (`all_tests.dart`) to avoid multi-file runner hangs (`flutter/flutter#135673`).
@@ -101,7 +101,11 @@ test_driver/
 
 ## 6. Linting, CI Tiers & SLOs
 
-- **Primary Linter**: `very_good_analysis` + strict Dart 3 flags (`strict-casts`, `strict-inference`, `strict-raw-types`).
+- **Primary Linter**: `very_good_analysis` + strict Dart 3 flags (`strict-casts`, `strict-inference`, `strict-raw-types`). Never globally ignore `deprecated_member_use` or warnings in `analysis_options.yaml` without written justification.
+- **Declare Test Tags (`dart_test.yaml`)**: Define `golden`, `smoke`, and `quarantine` tags in `dart_test.yaml` so `flutter test` runs cleanly with zero tag warnings.
+- **Generated Files Policy (Pick One Consistently):**
+  - *Option 1 (CI drift check):* Commit `*.g.dart`, `*.freezed.dart`, `*.config.dart`, and `lib/l10n/generated/`, then fail CI on `git diff --exit-code` after `flutter gen-l10n` + `build_runner`.
+  - *Option 2 (Gitignored):* Add generated files to `.gitignore`, skip `git diff --exit-code`, and run `flutter gen-l10n` + `build_runner` before `analyze`/`test`.
 - **CI Tiers**:
   - **Tier 0 (PR, `<5 min`, Linux):** `build_runner` diff check, `flutter analyze --fatal-infos --fatal-warnings`, `flutter test --coverage` (unit, `bloc_test`, widget, `alchemist`).
   - **Tier 1 (PR, `≤15 min` p95):** `--tags smoke` ITs on `@Environment('mock')` (Linux KVM Android + headless Web JS; iOS sharded or nightly to control macOS runner cost).
@@ -112,7 +116,7 @@ test_driver/
 
 ```bash
 dart run build_runner build --delete-conflicting-outputs
-git diff --exit-code
+git diff --exit-code # Only if committing generated files (Option 1)
 flutter analyze --fatal-infos --fatal-warnings
 flutter test --coverage
 flutter test integration_test

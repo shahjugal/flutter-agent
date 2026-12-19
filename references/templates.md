@@ -448,8 +448,8 @@ dev_dependencies:
     sdk: flutter
   bloc_test: any
   mocktail: any
-  alchemist: ^0.14.0 # Pin 0.14.x for package:flutter/material.dart (replaces golden_toolkit)
-  # patrol: any # Optional (Option D migration): native OS dialogs, WebViews & Web Playwright
+  alchemist: ^0.15.0 # Use ^0.15.0 for Flutter 3.44+/3.50+ material_ui (^0.14.0 only on legacy flutter/material.dart)
+  # patrol: any # Optional (Option D migration): add ONLY when opted in
   build_runner: any
   freezed: any
   json_serializable: any

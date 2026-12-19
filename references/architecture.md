@@ -55,7 +55,8 @@ lib/
 - `presentation` → `domain` only (no DTOs, Retrofit, Drift, Dio, or `data` imports).
 - `data` → `domain` (implements contracts, maps DTOs to entities, adapts exceptions to `Failure`).
 - `domain` → pure Dart only (no Flutter or I/O packages).
-- Features never import another feature's `data` or `presentation`. Share through `domain` contracts, use cases, or `go_router` navigation.
+- Features never import another feature's `data` or `presentation`. Share through `domain` contracts, use cases, or `go_router` navigation. Cross-cutting app-wide state (e.g., `ThemeCubit`, `SettingsCubit` / unit preferences) lives in `lib/app/`, never inside a feature's `presentation/` layer.
+- Scope feature Blocs at route/shell level (`BlocProvider`) rather than mounting every feature Bloc globally in `app.dart`.
 
 ## 3. Swappable Local / Fake vs Real Repositories
 

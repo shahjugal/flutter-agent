@@ -11,7 +11,7 @@ description: >-
   or reviewing Flutter code.
 ---
 
-# Flutter App Standards v0.0.1 (Index)
+# Flutter App Standards v0.0.2 (Index)
 
 This is the lean entry point. Load only the reference file relevant to your current task:
 
@@ -52,13 +52,14 @@ This is the lean entry point. Load only the reference file relevant to your curr
 
 1. **Strict Dependency Rule**: `presentation` → `domain` ← `data`. `domain` is **pure Dart** (zero Flutter, Dio, Drift, Hive, or JSON imports).
 2. **Testability & Swappable Repos**: Every repository contract must support swapping between **Remote/Real** and **Local/Fake** implementations via DI flavor/env (`mock`/`dev` vs `staging`/`prod`) so the full app runs backend-free.
-3. **UseCases + Commands**: Blocs depend on `UseCase` classes, never directly on repositories or data sources. Triggerable user actions that can fire from multiple inputs (button, gesture, shortcut, menu) or need Undo/Redo go through a `Command` / `UndoableCommand` abstraction.
-4. **TDD + Integration Tests**: Write failing tests first (Domain → Data → Presentation) and ship unit/Bloc/widget tests + critical-flow ITs alongside feature code.
-5. **Typed Errors Only**: Data sources throw typed `AppException`s; `RepositoryImpl` catches and returns `Result<T, Failure>`. Never leak `DioException` or raw errors upward.
-6. **Security, Multi-User Auth & Config**: Never store secrets/private keys in `.env`/client binaries or log tokens/PII in Talker/metrics/crashes. For multi-user / multi-service JWTs, API keys, `CredentialVault` (Envelope/RAM-only/isolated namespaced), Web cookie/RAM policy, and atomic account switching, follow [auth-and-secrets.md](./references/auth-and-secrets.md).
-7. **Plug-and-Play Cross-Platform Adapters**: Keep cross-platform core tools (`flutter_bloc`/`Cubit`, `go_router`, `dio`, `freezed`) consistent, and wrap platform-sensitive packages (storage, secure storage, files, biometrics, crash reporting) behind `abstract interface class` adapters. Swap implementations per platform (Android / iOS / Web / Desktop) via DI + conditional imports so no single package blocks Web or mobile builds.
-8. **Single-Source Naming & Structure**: One primary class per file (`snake_case` files, `PascalCase` types). No dead stubs, mixed HTTP clients (`http` + `dio`), or `temp/` folders committed.
-9. **Maximum Dart 3 Type Safety**: Enable `strict-casts`, `strict-inference`, and `strict-raw-types` explicitly on top of `very_good_analysis`. Ban `dynamic` outside JSON deserialization boundaries (prefer `Object?`), avoid `!` force-unwraps (use pattern matching / null-aware operators), exhaustively `switch` all `sealed` types (`Result`, `Failure`, events/states), and use Dart 3 `extension type` IDs (e.g., `extension type UserId(String value)`) where mixing raw `String`/`int` IDs could cause bugs. Run CI with `flutter analyze --fatal-infos --fatal-warnings`.
+3. **No Unused / Premature Scaffolding**: Add **only** packages and folders the current app actually uses and the user approved. Do **not** pre-install `firebase_*` (until approved), `patrol`, `e2e/maestro/`, `e2e/playwright/` (Option D), `retrofit`, `go_router_builder`, or `drift`/`hive_ce` unless actually wired and used.
+4. **UseCases + Commands**: Blocs depend on `UseCase` classes, never directly on repositories or data sources. Triggerable user actions that can fire from multiple inputs (button, gesture, shortcut, menu) or need Undo/Redo go through a `Command` / `UndoableCommand` abstraction.
+5. **TDD + Page Widget Tests + Integration Tests**: Write failing tests first (Domain → Data → Presentation), include at least **1 smoke widget test per feature page** (so uncompiled pages can't slip past `flutter test`), and ship critical-flow ITs alongside feature code.
+6. **Typed Errors Only**: Data sources throw typed `AppException`s; `RepositoryImpl` catches and returns `Result<T, Failure>`. Never leak `DioException` or raw errors upward.
+7. **Security, Multi-User Auth & Config**: Never store secrets/private keys in `.env`/client binaries or log tokens/PII in Talker/metrics/crashes (always set `TalkerDioLoggerSettings(hiddenHeaders: ...)`). For multi-user / multi-service JWTs, API keys, `CredentialVault` (Envelope/RAM-only/isolated namespaced), Web cookie/RAM policy, and atomic account switching, follow [auth-and-secrets.md](./references/auth-and-secrets.md).
+8. **Plug-and-Play Cross-Platform Adapters**: Keep cross-platform core tools (`flutter_bloc`/`Cubit`, `go_router`, `dio`, `freezed`) consistent, and wrap platform-sensitive packages (storage, secure storage, files, biometrics, crash reporting) behind `abstract interface class` adapters. Swap implementations per platform (Android / iOS / Web / Desktop) via DI + conditional imports so no single package blocks Web or mobile builds.
+9. **Single-Source Naming & Structure**: One primary class per file (`snake_case` files, `PascalCase` types). Put app-wide preferences (`ThemeCubit`, `SettingsCubit`) in `lib/app/`, never in a feature's `presentation/` layer. No dead stubs, mixed HTTP clients (`http` + `dio`), or `temp/` folders committed.
+10. **Maximum Dart 3 Type Safety**: Enable `strict-casts`, `strict-inference`, and `strict-raw-types` on top of `very_good_analysis`. Ban `dynamic` outside JSON boundaries (prefer `Object?`), avoid `!` force-unwraps (use `if (x case final v?)`), exhaustively `switch` all `sealed` types, and use Dart 3 `extension type` IDs where mixing raw primitives could cause bugs. Never globally silence `deprecated_member_use` or warnings in `analysis_options.yaml` without written justification. Run CI with `flutter analyze --fatal-infos --fatal-warnings`.
 
 ## Project-Creation Prompts
 
@@ -85,4 +86,4 @@ flutter drive --driver=test_driver/integration_test.dart --target=integration_te
 2. `RepositoryImpl` (real) **and** `Local`/`Fake` implementation registered for the right `@Environment` / flavor, with cache strategy documented.
 3. Bloc/Cubit + Freezed states + UI covering `loading`, `empty`, `error` (with retry), and `success`; uses theme tokens, `context.l10n`, and `flutter_gen`.
 4. Typed `go_router` route wired; `build_runner` regenerated cleanly.
-5. Bloc tests, widget tests, and (for critical journeys) an integration test passing under `flutter analyze` and `flutter test`.
+5. Bloc tests, **at least 1 smoke widget test per feature page**, and (for critical journeys) an integration test passing under `flutter analyze --fatal-infos --fatal-warnings` and `flutter test`.
